@@ -1,7 +1,5 @@
 namespace SunamoDevCodeCore._sunamo.SunamoDevCodeBase._sunamo.SunamoFileSystem;
 
-// EN: Variable names have been checked and replaced with self-descriptive names
-// CZ: Názvy proměnných byly zkontrolovány a nahrazeny samopopisnými názvy
 internal partial class FS
 {
 
@@ -13,7 +11,6 @@ internal partial class FS
     internal static void CreateFoldersPsysicallyUnlessThere(string path)
     {
         ThrowEx.IsNullOrEmpty(nameof(path), path);
-        //ThrowEx.IsNotWindowsPathFormat(nameof(path), path);
         if (Directory.Exists(path))
         {
             return;

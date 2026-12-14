@@ -1,7 +1,5 @@
 namespace SunamoDevCodeCore._sunamo.SunamoCSharp.SunamoCSharp;
 
-// EN: Variable names have been checked and replaced with self-descriptive names
-// CZ: Názvy proměnných byly zkontrolovány a nahrazeny samopopisnými názvy
 internal static partial class CSharpHelper
 {
 
@@ -30,11 +28,11 @@ internal static partial class CSharpHelper
                     if (current == '*' && next == '/')
                     {
                         inMultiLineComment = false;
-                        reader.Read(); // Přečteme '/'
+                        reader.Read(); // We read '/'
                     }
                     else if (current == '\n')
                     {
-                        output += current; // Přidáme nový řádek do výstupu
+                        output += current; // We add a new line to the output
                     }
                 }
                 else
@@ -42,12 +40,12 @@ internal static partial class CSharpHelper
                     if (current == '/' && next == '/')
                     {
                         inSingleLineComment = true;
-                        reader.Read(); // Přečteme '/'
+                        reader.Read(); // We read '/'
                     }
                     else if (current == '/' && next == '*')
                     {
                         inMultiLineComment = true;
-                        reader.Read(); // Přečteme '*'
+                        reader.Read(); // We read '*'
                     }
                     else
                     {
@@ -77,16 +75,13 @@ internal static partial class CSharpHelper
             listOrString = SHGetLines.GetLines(RemoveBlockComments(string.Join(Environment.NewLine, listOrString)));
         }
 
-        //var list = CastHelper.ToListString(listOrString);
-        //jak jsem mohl být takový debil argument dát to tady - na co tady trimovat?
-        //CA.Trim(listOrString);
+        // how could I be such an idiot to put the argument here - what is there to trim here?
         return listOrString;
     }
 
     // Direct edit
     public static List<string> RemoveLineComments(List<string> list)
     {
-        //List<string> list = CastHelper.ToListString(listOrString);
         for (int index = list.Count - 1; index >= 0; index--)
         {
             list[index] = SHParts.RemoveAfterFirst(list[index], "//");

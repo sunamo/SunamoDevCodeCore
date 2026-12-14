@@ -1,7 +1,5 @@
 namespace SunamoDevCodeCore._sunamo.SunamoDevCodeBase._sunamo.SunamoFileSystem;
 
-// EN: Variable names have been checked and replaced with self-descriptive names
-// CZ: Názvy proměnných byly zkontrolovány a nahrazeny samopopisnými názvy
 internal partial class FS
 {
 
@@ -19,8 +17,7 @@ internal partial class FS
         }
         catch (Exception)
         {
-        // EN: It's try so don't know what this is doing here
-        // CZ: Je to try takže nevím co tu dělá tohle
+        // It's try so don't know what this is doing here
         }
 
         var files = GetFiles(directoryPath, "*", SearchOption.AllDirectories);
@@ -60,7 +57,7 @@ internal partial class FS
 
     // No direct edit
     // Returns with extension
-    // POZOR: Na rozdíl od stejné metody v sunamo tato metoda vrací úplně nové pole a nemodifikuje A1
+    // WARNING: Unlike the same method in sunamo, this method returns a completely new array and does not modify A1
     internal static List<string> OnlyNamesNoDirectEdit(List<string> filePaths)
     {
         var fileNames = new List<string>(filePaths.Count);
@@ -74,7 +71,6 @@ internal partial class FS
 
     internal static List<string> GetFiles(string folder, string mask, SearchOption searchOption /*, GetFilesArgsDC getFilesArgs = null*/)
     {
-        //ThrowEx.NotImplementedMethod();
         return Directory.GetFiles(folder, mask, searchOption).ToList();
     }
 }

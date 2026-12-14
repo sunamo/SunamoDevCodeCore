@@ -1,11 +1,17 @@
 namespace SunamoDevCodeCore.Data;
 
-// EN: Loads all csproj in directory, can convert from path to name and vice versa
-// CZ: Načte všechny csproj v dir, umí převádět z cesty na název a vice versa
+// Loads all csproj in directory, can convert from path to name and vice versa
+/// <summary>
+/// Represents the unique csprojs type.
+/// </summary>
 public static class UniqueCsprojs
 {
     private static TwoWayDictionary<string, string> dictionary = new TwoWayDictionary<string, string>();
 
+    /// <summary>
+    /// Add from sln folder.
+    /// </summary>
+    /// <param name="csprojsInSolution">The csprojs in solution.</param>
     public static void AddFromSlnFolder(CsprojsInSolution csprojsInSolution)
     {
         if (dictionary.FirstToSecond.Any())
@@ -19,14 +25,23 @@ public static class UniqueCsprojs
         }
     }
 
+    /// <summary>
+    /// To name.
+    /// </summary>
+    /// <param name="csprojPath">The csproj path.</param>
+    /// <returns>The to name result.</returns>
     public static string ToName(string csprojPath)
     {
 
         return dictionary.SecondToFirst[csprojPath];
     }
 
-    // EN: Converts to csproj path, not to folder path
-    // CZ: Převede na csproj path, nikoliv na cestu ke složce
+    // Converts to csproj path, not to folder path
+    /// <summary>
+    /// To path.
+    /// </summary>
+    /// <param name="projectName">The project name.</param>
+    /// <returns>The to path result.</returns>
     public static string ToPath(string projectName)
     {
 

@@ -1,7 +1,13 @@
 namespace SunamoDevCodeCore;
 
+/// <summary>
+/// Represents the sunamo framework type.
+/// </summary>
 public class SunamoFramework
 {
+    /// <summary>
+    /// Html entities for non digits or letter chars.
+    /// </summary>
     public void HtmlEntitiesForNonDigitsOrLetterChars()
     {
         AllLists.InitHtmlEntitiesFullNames();
@@ -10,33 +16,9 @@ public class SunamoFramework
         var constsToCreate = new List<string>();
 
 
-        //foreach (var item in RLData.en)
-        //{
-        //    foreach (var c in item.Value)
-        //    {
-        //        if (!char.IsLetterOrDigit(c))
-        //        {
-        //            if (!charEntity.ContainsKey(c))
-        //            {
-        //                var cs = c.ToString();
-        //                var ent = AllLists.HtmlEncode(cs);
 
-        //                if (cs != ent)
-        //                {
-        //                    charEntity.Add(c, ent);
-        //                    constsToCreate.Add(c.ToString());
-        //                }
-        //                else
-        //                {
 
-        //                }
-        //            }
-        //        }
-        //    }
-        //}
 
-        //ClipboardHelper.SetText(CSharpHelper.GetConsts(charEntity.Values.ToList(), constsToCreate, false));
 
-        //ClipboardHelper.SetDictionary<char, string>(charEntity, "\t");
     }
 }

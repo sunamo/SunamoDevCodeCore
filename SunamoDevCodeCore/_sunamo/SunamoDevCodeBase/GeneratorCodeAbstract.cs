@@ -11,8 +11,7 @@ internal abstract class GeneratorCodeAbstract
         xmlDoc = new XmlDoc(sb);
     }
 
-    // EN: Returns the generated code and resets the string builder
-    // CZ: Vrátí vygenerovaný kód a resetuje string builder
+    // Returns the generated code and resets the string builder
     public override string ToString()
     {
         var result = sb.ToString();
@@ -22,7 +21,6 @@ internal abstract class GeneratorCodeAbstract
 
     public void AddTab(int tabCount)
     {
-        //tabCount += 1;
         for (var index = 0; index < tabCount; index++) sb.AddRaw("\t");
     }
 }

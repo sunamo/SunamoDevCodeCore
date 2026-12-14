@@ -1,7 +1,19 @@
 namespace SunamoDevCodeCore.Services;
 
+/// <summary>
+/// Represents the add or edit namespace service type.
+/// </summary>
 public class AddOrEditNamespaceService
 {
+    /// <summary>
+    /// Add or edit namespace for single file and save.
+    /// </summary>
+    /// <param name="pathToCsprojFolder">The path to csproj folder.</param>
+    /// <param name="projectName">The project name.</param>
+    /// <param name="csPath">The cs path.</param>
+    /// <param name="linesFile">The lines file.</param>
+    /// <param name="pathToSave">The path to save.</param>
+    /// <returns>The add or edit namespace for single file and save result.</returns>
     public async Task<string?> AddOrEditNamespaceForSingleFileAndSave(string pathToCsprojFolder, string projectName
         , string csPath, List<string>? linesFile = null, string? pathToSave = null)
     {
@@ -22,10 +34,6 @@ public class AddOrEditNamespaceService
         {
             csPath = pathToSave;
         }
-        //if (CSharpHelper.IsEmptyCommentedOrOnlyWithNamespace("", linesFile, null, new List<string>()))
-        //{
-        //    return null;
-        //}
         var relPath = csPath.Replace(pathToCsprojFolder, string.Empty);
         var parts = relPath.Split('\\', StringSplitOptions.RemoveEmptyEntries).ToList();
         parts.RemoveAt(parts.Count - 1);
@@ -50,8 +58,7 @@ public class AddOrEditNamespaceService
     }
     private List<string> RemoveIfContainsMoreNamespace(List<string> list)
     {
-        // EN: Find all namespace lines and remove duplicates (keep only the first one)
-        // CZ: Najdi všechny namespace řádky a odstraň duplikáty (zachovej pouze první)
+        // Find all namespace lines and remove duplicates (keep only the first one)
         var nsLines = new List<int>();
         for (int index = 0; index < list.Count; index++)
         {
@@ -61,38 +68,30 @@ public class AddOrEditNamespaceService
             }
         }
 
-        // EN: Remove from the end to avoid index shifting
-        // CZ: Odstraňuj od konce aby se neposunuly indexy
+        // Remove from the end to avoid index shifting
         for (int lineIndex = nsLines.Count - 1; lineIndex > 0; lineIndex--)
         {
             list.RemoveAt(nsLines[lineIndex]);
         }
         return list;
     }
-    // Pracovní metoda která se už volá na konkrétní soubor
-    // Volána z AddNamespaceByInputFolderName
+    // Worker method that is already called on a specific file
+    // Called from AddNamespaceByInputFolderName
     private List<string> AddNamespaceIfIsMissingInCs(List<string> lines, string newNs)
     {
-        // Tohle jsem tu dal, když jsem byl dement a pracoval jsem v konzoli na neex cestě. Divil jsem se jaktože to v programu jde. Nebylo to tedy debug vs release jak jsem si původně myslel! Opět jsem hledal problém jinde než byl!
-        //if (item.EndsWith("XmlGenerator.cs"))
-        //{
-        //    Console.WriteLine("XmlGenerator: " + item);
-        //}
-        //throw new Exception("Nepouštět, dojebává mi to soubory tím že sice vloží na první řádek NS; ale nesmaže { }");
-        // todo napsat testy na toto
-        //var lastIndexOfUsing = -1;
+        // I put this here when I was being dumb and was working in the console on a nonexistent path. I wondered how it worked in the program. So it was not debug vs release as I originally thought! Again I was looking for the problem elsewhere than where it was!
+        // todo write tests for this
         var isNsOuter = false;
         var namespaceLineIndex = -1;
         RemoveEmptyLinesService removeEmptyLinesService = new RemoveEmptyLinesService();
         for (var index = 0; index < lines.Count; index++)
         {
-            // .Trim() tu nemůže být protože pak mi to ořezává celý soubor a musím to znovu formátovat
+            // .Trim() cannot be here because it would trim the whole file and I would have to reformat it again
             lines[index] = lines[index];
             var list = lines[index];
             isNsOuter = list.StartsWith("namespace");
             if (isNsOuter)
             {
-                //isNsOuter = isNs;
                 namespaceLineIndex = index;
                 break;
             }
@@ -100,17 +99,12 @@ public class AddOrEditNamespaceService
             {
                 break;
             }
-            // vůbec nevím k čemu jsem tu dal tuto konstrukci
-            //if (list != "" && list.StartsWith("using") && list.StartsWith("global using") && isNsOuter)
-            //{
-            //    lastIndexOfUsing = i - 1;
-            //    break;
-            //}
+            // I have no idea why I put this construct here
         }
-        // todo zde je problém. přidává mi to NS i když už je v #elif. stačí potom zakomentovat RemoveFileScopedNamespaceWhenIsInSharpIf
+        // todo there is a problem here. it adds NS even though it is already in #elif. then it is enough to comment out RemoveFileScopedNamespaceWhenIsInSharpIf
         if (namespaceLineIndex != -1 && lines[namespaceLineIndex].Trim() == "namespace")
         {
-            // kontrola zda je pod #else správný NS
+            // check whether the correct NS is under #else
             var elseIndex = lines.IndexOf("#else");
             if (lines[elseIndex + 1] != newNs)
             {
@@ -119,34 +113,30 @@ public class AddOrEditNamespaceService
         }
         else
         {
-            // pokud nějaký řádek začíná namespace
+            // if any line starts with namespace
             if (!isNsOuter)
             {
                 AddNamespaceOnBegin(newNs, lines);
             }
             else
             {
-                // EN: Check if namespace is already correct at line 0 - skip processing to avoid corruption
-                // CZ: Zkontroluj zda je namespace už správně na řádku 0 - skipni processing aby se nepokazil soubor
+                // Check if namespace is already correct at line 0 - skip processing to avoid corruption
                 var expectedNs = "namespace " + newNs + ";";
                 if (namespaceLineIndex == 0 && lines[0].Trim() == expectedNs.Trim())
                 {
-                    // EN: Namespace is already correct, do nothing
-                    // CZ: Namespace je již správně, nedělej nic
+                    // Namespace is already correct, do nothing
                     return lines;
                 }
 
                 if (namespaceLineIndex != 0)
                 {
-                    //lines.RemoveAt(namespaceLineIndex);
                     if (!lines[namespaceLineIndex].Contains(";"))
                     {
                         removeEmptyLinesService.RemoveEmptyLinesFromStartAndEnd(lines);
                         lines[0] = lines[0].TrimStart('{');
                         lines[lines.Count - 1] = lines[lines.Count - 1].TrimEnd('}');
                     }
-                    //AddNamespaceOnBegin(newNs, lines);
-                    #region Tohle jsem nemusel dělat, od toho tu mám už TFCsFormat
+                    #region I did not need to do this, I already have TFCsFormat for it
                     lines.RemoveAt(namespaceLineIndex);
                     lines.Insert(0, "");
                     lines.Insert(0, "namespace " + newNs + ";");
@@ -158,9 +148,8 @@ public class AddOrEditNamespaceService
                 }
             }
         }
-        //// u jiných přidává prázdný řádek protože smazal }
-        //var temp = SHJoin.JoinNL(lines, false, lines);
-        //// Tohle jsem tu dal, když jsem byl dement a pracoval jsem v konzoli na neex cestě. Divil jsem se jaktože to v programu jde. Nebylo to tedy debug vs release jak jsem si původně myslel! Opět jsem hledal problém jinde než byl!
+        //// for others it adds an empty line because it deleted }
+        //// I put this here when I was being dumb and was working in the console on a nonexistent path. I wondered how it worked in the program. So it was not debug vs release as I originally thought! Again I was looking for the problem elsewhere than where it was!
         ////if (item.EndsWith("XmlGenerator.cs"))
         ////{
         ////    if (temp != text)
@@ -172,24 +161,21 @@ public class AddOrEditNamespaceService
         ////        Console.WriteLine("Content NOT changed");
         ////    }
         ////}
-        //if (temp != text)
-        //{
-        //    await TFCsFormat.WriteAllText(item, temp);
-        //}
-        //await TFCsFormat.WriteAllLines(item, lines);
         return lines;
     }
+    /// <summary>
+    /// The class code elements.
+    /// </summary>
     public readonly List<string> classCodeElements = new List<string>() { "class ", "interface ", "delegate", "enum ", "struct " };
-    // FUnguje to OK, prošel jsem si všechny soubory před commitem
+    // It works OK, I went through all the files before the commit
     private async Task<List<string>> RemoveFileScopedNamespaceWhenIsInSharpIf(List<string> list)
     {
-        //var list = (await TF.ReadAllLines(item)).ToList();
         List<int> dxNs = new List<int>();
         int dxElse = -1;
         for (int index = 0; index < list.Count; index++)
         {
             var line = list[index];
-            // chyba byla tady že namespace bylo s mezerou. pak mi to nevrátilo tu v #if
+            // the error was here: the namespace had a space. then it did not return me the one in #if
             if (line.StartsWith("namespace"))
             {
                 dxNs.Add(index);
@@ -209,10 +195,8 @@ public class AddOrEditNamespaceService
         }
         if (dxElse != -1 && dxNs.Count == 1)
         {
-            // tady nevím jestli to je správně. mám jen jeden řádek začínající namespace ale chci ho odstranit
+            // here I do not know if it is correct. I have only one line starting with namespace but I want to remove it
             // proto to zakomentuji
-            //list.RemoveAt(dxNs.First());
-            //await TFCsFormat.WriteAllLines(item, list);
         }
         else if (dxNs.Count > 1)
         {
@@ -221,19 +205,18 @@ public class AddOrEditNamespaceService
             {
                 lines.Add(list[item2]);
             }
-            // seřadím od nejmenší k největší
+            // I sort from smallest to largest
             var ordered = lines.OrderBy(orderedLine => orderedLine.Length).Skip(1);
             foreach (var item3 in ordered)
             {
                 list.Remove(item3);
             }
-            // Řádky jen odstraňuje, není nutné formátovat
-            // Zde se zapíšou jen změny - je to v else if
-            //await TFCsFormat.WriteAllLines(item, list);
+            // It only removes lines, no formatting is needed
+            // Only the changes are written here - it is in the else if
         }
         return list;
     }
-    // Přidá nový file scoped namespace na začátek souboru
+    // Adds a new file scoped namespace at the start of the file
     private void AddNamespaceOnBegin(string newNs, List<string> lines)
     {
         if (lines.Count > 0)
